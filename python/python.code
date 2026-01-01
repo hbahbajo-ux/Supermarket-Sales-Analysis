@@ -1,0 +1,144 @@
+
+
+from google.colab import files
+uploaded = files.upload()
+
+
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+
+
+df = pd.read_csv("SuperMarket Analysis (1).csv")
+
+print(df.head())
+print(df.info())
+print(df.describe())
+
+
+
+df['Date'] = pd.to_datetime(df['Date'])
+
+numeric_cols = [
+    'Unit price', 'Quantity', 'Tax 5%',
+    'Sales', 'gross income', 'Rating'
+]
+
+df[numeric_cols] = df[numeric_cols].apply(pd.to_numeric, errors = 'coerce')
+
+print(df.isnull().sum())
+
+
+
+print(df[numeric_cols].agg(['mean', 'median', 'min', 'max']))
+
+
+
+df[numeric_cols].hist(figsize = (12, 8))
+plt.tight_layout()
+plt.show()
+
+
+
+
+plt.figure(figsize = (6, 4))
+sns.countplot(x = 'Branch', data = df)
+plt.title("Branch Frequency")
+plt.show()
+
+plt.figure(figsize = (6, 4))
+sns.countplot(x = 'Customer type', data = df)
+plt.title("Customer Type Frequency")
+plt.show()
+
+plt.figure(figsize = (6, 4))
+sns.countplot(x = 'Payment', data = df)
+plt.title("Payment Method Frequency")
+plt.show()
+
+
+
+sales_time = df.groupby('Date')['Sales'].sum()
+
+plt.figure(figsize = (10, 5))
+plt.plot(sales_time)
+plt.title("Sales Over Time")
+plt.xlabel("Date")
+plt.ylabel("Total Sales")
+plt.show()
+
+rating_time = df.groupby('Date')['Rating'].mean()
+
+plt.figure(figsize = (10, 5))
+plt.plot(rating_time)
+plt.title("Rating Trend Over Time")
+plt.xlabel("Date")
+plt.ylabel("Average Rating")
+plt.show()
+
+plt.figure(figsize = (6, 4))
+sns.scatterplot(x = 'Sales', y = 'Rating', data = df)
+plt.title("Sales vs Rating")
+plt.show()
+
+plt.figure(figsize = (10, 6))
+sns.heatmap(df[numeric_cols].corr(), annot = True, cmap = 'coolwarm')
+plt.title("Correlation Heatmap")
+plt.show()
+
+
+
+plt.figure(figsize = (10, 5))
+sns.boxplot(x = 'Product line', y = 'gross income', data = df)
+plt.xticks(rotation = 45)
+plt.title("Gross Income by Product Line")
+plt.show()
+
+revenue_branch = df.groupby('Branch')['Sales'].sum()
+revenue_product = df.groupby('Product line')['Sales'].sum()
+
+print(revenue_branch)
+print(revenue_product)
+
+revenue_branch.plot(kind = 'bar', title = 'Revenue by Branch')
+plt.ylabel("Sales")
+plt.show()
+
+revenue_product.plot(kind = 'bar', figsize = (10, 5), title = 'Revenue by Product Line')
+plt.ylabel("Sales")
+plt.show()
+
+
+plt.figure(figsize = (6, 4))
+sns.boxplot(x = 'Customer type', y = 'Sales', data = df)
+plt.title("Customer Type vs Sales")
+plt.show()
+
+plt.figure(figsize = (6, 4))
+sns.boxplot(x = 'Gender', y = 'Sales', data = df)
+plt.title("Gender vs Sales")
+plt.show()
+
+plt.figure(figsize = (6, 4))
+sns.scatterplot(x = 'Unit price', y = 'Quantity', data = df)
+plt.title("Unit Price vs Quantity")
+plt.show()
+
+
+print("Highest Revenue Branch:", revenue_branch.idxmax())
+print("\nAverage Sales by Customer Type:")
+print(df.groupby('Customer type')['Sales'].mean())
+
+print("\nPayment Method Usage:")
+print(df['Payment'].value_counts())
+
+print("\nHighest Rated Product Line:")
+print(df.groupby('Product line')['Rating'].mean().idxmax())
+
+print("\nUnit Price vs Quantity Correlation:")
+print(df [['Unit price', 'Quantity']] .corr())
+
+
+df.to_csv("cleaned_supermarket_sales.csv", index = False)
